@@ -1,117 +1,117 @@
-﻿#include "Header.h"
+#include "basement.h"
 
 int main() {
-    
-    SetConsoleCP(1251);
-    SetConsoleOutputCP(1251);
-    srand(static_cast<unsigned int>(time(0)));
+    SetConsoleCP(CP_UTF8);
+    SetConsoleOutputCP(CP_UTF8);
 
-    string cities[4] = { "Ростов-на-Дону", "Москва", "Сочи", "Казань" };
-    string depTimes[4] = { "08:00", "12:30", "16:00", "20:15" };
-    string arrTimes[4] = { "10:00", "14:45", "18:30", "22:30" };
-    string flightCodes[4] = { "FL-101", "FL-202", "FL-303", "FL-404" };
-    int seatOptions[4] = { 120, 150, 180, 210 };
+    Picture picture(20);
 
-    Pilot pilots[4] = {
-        Pilot("Иванов И.И."),
-        Pilot("Петров П.П."),
-        Pilot("Сидоров С.С."),
-        Pilot("Смирнов А.А.")
-    };
-
-    Airport airport(
-        Airline("Аэрофлот"),
-        Airline("S7 Airlines"),
-        Airline("Utair")
-    );
-
-    int totalFlights = inputChoice("Сколько рейсов хотите оформить? (1-4): ", 1, 4);
-
-    for (int i = 0; i < totalFlights; i++) {
-        cout << "\n--- ОФОРМЛЕНИЕ РЕЙСА №" << i + 1 << " ---" << endl;
-
-        cout << "Выберите город отправления:" << endl;
-        for (int j = 0; j < 4; j++) {
-            cout << j + 1 << " - " << cities[j] << endl;
-        }
-        int depChoice = inputChoice("Ваш выбор (1-4): ", 1, 4);
-        string depCity = cities[depChoice - 1];
-
-        cout << "\nКуда можно вылететь из г. " << depCity << ":" << endl;
-        string availableCities[3];
-        int idx = 0;
-        for (int j = 0; j < 4; j++) {
-            if (cities[j] != depCity) {
-                availableCities[idx] = cities[j];
-                cout << idx + 1 << " - " << availableCities[idx] << endl;
-                idx++;
-            }
-        }
-        int destChoice = inputChoice("Выберите город назначения (1-3): ", 1, 3);
-        string destCity = availableCities[destChoice - 1];
-
-        int timeIdx = rand() % 4;
-        int seats = seatOptions[rand() % 4];
-        Pilot* randomPilot = &pilots[rand() % 4];
-        int airlineIdx = rand() % 3;
-
-        Flight newFlight(
-            flightCodes[i],
-            depCity,
-            destCity,
-            depTimes[timeIdx],
-            arrTimes[timeIdx],
-            seats,
-            randomPilot
-        );
-
-        airport.airlines[airlineIdx].addFlight(newFlight);
-
-        cout << "-> Рейс успешно создан! Назначена компания: " << airport.airlines[airlineIdx].name << endl;
-        newFlight.show();
+    int initialCount = inputInt("Сколько объектов хотите добавить? (1-10): ");
+    while (initialCount < 1 || initialCount > 10) {
+        cout << "Ошибка! Введите число от 1 до 10." << endl;
+        initialCount = inputInt("Сколько объектов хотите добавить сразу? (1-10): ");
     }
 
+    for (int i = 0; i < initialCount; i++) {
+        cout << "\n--- Объект №" << i + 1 << " ---" << endl;
+        cout << "1 - Цветная точка (ColoredPoint)" << endl;
+        cout << "2 - Линия (Line)" << endl;
+        cout << "3 - Цветная линия (ColoredLine)" << endl;
+        cout << "4 - Многоугольник (PolyLine)" << endl;
+
+        int type = inputInt("Выберите тип (1-4): ");
+        while (type < 1 || type > 4) {
+            cout << "Ошибка! Выберите пункт от 1 до 4." << endl;
+            type = inputInt("Выберите тип (1-4): ");
+        }
+
+        if (type == 1) {
+            double xVal = inputDouble("Введите X: ");
+            double yVal = inputDouble("Введите Y: ");
+            string col = inputString("Введите цвет: ");
+            picture.addItem(new ColoredPoint(xVal, yVal, col));
+        } else if (type == 2) {
+            double x1 = inputDouble("Введите X начала: ");
+            double y1 = inputDouble("Введите Y начала: ");
+            double x2 = inputDouble("Введите X конца: ");
+            double y2 = inputDouble("Введите Y конца: ");
+            picture.addItem(new Line(x1, y1, x2, y2));
+        } else if (type == 3) {
+            double x1 = inputDouble("Введите X начала: ");
+            double y1 = inputDouble("Введите Y начала: ");
+            double x2 = inputDouble("Введите X конца: ");
+            double y2 = inputDouble("Введите Y конца: ");
+            string col = inputString("Введите цвет: ");
+            picture.addItem(new ColoredLine(x1, y1, x2, y2, col));
+        } else if (type == 4) {
+            double x1 = inputDouble("Введите X1: ");
+            double y1 = inputDouble("Введите Y1: ");
+            double x2 = inputDouble("Введите X2: ");
+            double y2 = inputDouble("Введите Y2: ");
+            double x3 = inputDouble("Введите X3: ");
+            double y3 = inputDouble("Введите Y3: ");
+            string col = inputString("Введите цвет: ");
+            picture.addItem(new PolyLine(x1, y1, x2, y2, x3, y3, col));
+        }
+    }
+
+    picture.showAll();
+
     while (true) {
-        cout << "\n=== ГЛАВНОЕ МЕНЮ ===" << endl;
-        cout << "1 - Показать расписание всех рейсов" << endl;
-        cout << "2 - Показать информацию о пилотах" << endl;
-        cout << "3 - Просмотр рейсов по транспортным компаниям" << endl;
-        cout << "0 - Закончить программу" << endl;
+        cout << "\n=== МЕНЮ ===" << endl;
+        cout << "1 - Показать все объекты" << endl;
+        cout << "2 - Добавить еще один объект" << endl;
+        cout << "0 - Выход" << endl;
 
-        int mainChoice = inputChoice("Ваш выбор (0-3): ", 0, 3);
-
-        if (mainChoice == 0) {
-            cout << "Программа завершена." << endl;
+        int cmd = inputInt("Ваш выбор (0-2): ");
+        if (cmd == 0) {
             break;
-        }
-        else if (mainChoice == 1) {
-            airport.showSchedule();
-        }
-        else if (mainChoice == 2) {
-            airport.showPilots();
-        }
-        else if (mainChoice == 3) {
-            while (true) {
-                cout << "\n--- ВЫБЕРИТЕ ТРАНСПОРТНУЮ КОМПАНИЮ ---" << endl;
-                for (int i = 0; i < 3; i++) {
-                    cout << i + 1 << " - " << airport.airlines[i].name << endl;
-                }
-                cout << "4 - Выйти в главное меню" << endl;
-                cout << "0 - Закончить программу" << endl;
-
-                int searchChoice = inputChoice("Ваш выбор (0-4): ", 0, 4);
-
-                if (searchChoice == 0) {
-                    cout << "Программа завершена." << endl;
-                    return 0;
-                }
-                else if (searchChoice == 4) {
-                    break;
-                }
-                else {
-                    airport.findAirline(airport.airlines[searchChoice - 1].name);
-                }
+        } else if (cmd == 1) {
+            picture.showAll();
+        } else if (cmd == 2) {
+            if (picture.getCount() >= 20) {
+                cout << "Достигнут лимит объектов (20)." << endl;
+                continue;
             }
+            cout << "1 - Цветная точка" << endl;
+            cout << "2 - Линия" << endl;
+            cout << "3 - Цветная линия" << endl;
+            cout << "4 - Многоугольник" << endl;
+            int type = inputInt("Выберите тип (1-4): ");
+            while (type < 1 || type > 4) {
+                cout << "Ошибка! Выберите пункт от 1 до 4." << endl;
+                type = inputInt("Выберите тип (1-4): ");
+            }
+            if (type == 1) {
+                double xVal = inputDouble("Введите X: ");
+                double yVal = inputDouble("Введите Y: ");
+                string col = inputString("Введите цвет: ");
+                picture.addItem(new ColoredPoint(xVal, yVal, col));
+            } else if (type == 2) {
+                double x1 = inputDouble("Введите X начала: ");
+                double y1 = inputDouble("Введите Y начала: ");
+                double x2 = inputDouble("Введите X конца: ");
+                double y2 = inputDouble("Введите Y конца: ");
+                picture.addItem(new Line(x1, y1, x2, y2));
+            } else if (type == 3) {
+                double x1 = inputDouble("Введите X начала: ");
+                double y1 = inputDouble("Введите Y начала: ");
+                double x2 = inputDouble("Введите X конца: ");
+                double y2 = inputDouble("Введите Y конца: ");
+                string col = inputString("Введите цвет: ");
+                picture.addItem(new ColoredLine(x1, y1, x2, y2, col));
+            } else if (type == 4) {
+                double x1 = inputDouble("Введите X1: ");
+                double y1 = inputDouble("Введите Y1: ");
+                double x2 = inputDouble("Введите X2: ");
+                double y2 = inputDouble("Введите Y2: ");
+                double x3 = inputDouble("Введите X3: ");
+                double y3 = inputDouble("Введите Y3: ");
+                string col = inputString("Введите цвет: ");
+                picture.addItem(new PolyLine(x1, y1, x2, y2, x3, y3, col));
+            }
+        } else {
+            cout << "Ошибка! Выберите 0, 1 или 2." << endl;
         }
     }
 
